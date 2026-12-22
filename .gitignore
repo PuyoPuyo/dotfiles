@@ -8,3 +8,9 @@ opswat
 mise
 fish
 github-copilot
+rex/plugins/
+.DS_Store
+.nvimlog
+*.bak
+nushell/history.txt
+worktrunk/*.lock

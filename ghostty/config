@@ -1,2 +1,2 @@
 custom-shader = shaders/cursor_warp.glsl
-alpha-blending = linear-corrected
+theme = Catppuccin Mocha

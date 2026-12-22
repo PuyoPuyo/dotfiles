@@ -1,0 +1,18 @@
+customCommands:
+  - key: "C"
+    command: "claude_commit"
+    description: "commit with Claude Code"
+    context: "files"
+    loadingText: "committing with Claude Code"
+    output: terminal
+gui:
+  mouseEvents: false
+  scrollHeight: 30
+git:
+  autoFetch: false
+  diffRenderers:
+    # First entry is the default; press `|` in lazygit to cycle to the next one.
+    - name: delta side-by-side
+      command: delta --paging=never --side-by-side --width={{width}}
+    - name: delta
+      command: delta --paging=never

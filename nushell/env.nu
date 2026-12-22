@@ -22,10 +22,10 @@ $env.PATH = ($env.PATH
     | append ["/opt/homebrew/bin" "/opt/homebrew/sbin"]
     | uniq)
 
-# .env: the zshrc runs `setopt allexport; . ./.env` — load KEY=VALUE pairs from ./.env if present.
+# .env: the zshrc runs `setopt allexport; . ~/.env` — load KEY=VALUE pairs from ~/.env if present.
 # Values are read at runtime and never written into this file.
-if ("./.env" | path exists) {
-    let pairs = (open --raw ./.env
+if ("~/.env" | path expand | path exists) {
+    let pairs = (open --raw ("~/.env" | path expand)
         | lines
         | each {|l| $l | str trim }
         | where {|l| ($l | is-not-empty) and (not ($l | str starts-with "#")) and ($l | str contains "=") }

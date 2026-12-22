@@ -92,9 +92,9 @@ alias gcoall='git checkout -- .'
 alias gr='git remote'
 alias gre='git reset'
 alias gconf='git config --list --show-origin --show-scope'
-alias gwi= 'git init --bare .git'
-alias gwcr= 'git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"'
-alias wtsc= "wt switch -c"
+alias gwi='git init --bare .git'
+alias gwcr='git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"'
+alias wtsc="wt switch -c"
 
 # Claude
 alias cc="claude --continue"

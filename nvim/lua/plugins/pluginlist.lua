@@ -6,7 +6,16 @@ return {
 		priority = 1000,
 		lazy = false, -- Load immediately since it's a theme
 		config = function()
-			require("catppuccin").setup()
+			require("catppuccin").setup({
+				-- mini.diff overlay: old (reference) text of a changed line red, new text green; catppuccin makes both blue
+				custom_highlights = function(C)
+					local u = require("catppuccin.utils.colors")
+					return {
+						MiniDiffOverChange = { bg = u.darken(C.red, 0.25, C.base) },
+						MiniDiffOverChangeBuf = { bg = u.darken(C.green, 0.25, C.base) },
+					}
+				end,
+			})
 			vim.cmd.colorscheme("catppuccin-mocha")
 		end
 	},
@@ -26,7 +35,7 @@ return {
 	},
 	{
 		"neovim/nvim-lspconfig",
-		event = "VeryLazy",
+		lazy = false, -- server definitions must be on the runtime path before any file opens
 	},
 	{
 		'hrsh7th/nvim-cmp',
@@ -53,6 +62,11 @@ return {
 		'mfussenegger/nvim-dap-python',
 		ft = 'python',
 	},
+	{
+		'leoluz/nvim-dap-go',
+		ft = 'go',
+		opts = {}, -- starts `dlv` from PATH; mason puts delve there (see after/plugin/lsp.lua)
+	},
     {
       'mrcjkb/rustaceanvim',
       version = '^6', -- Recommended
@@ -62,8 +76,13 @@ return {
 	-- Treesitter
 	{
 		'nvim-treesitter/nvim-treesitter',
-		event = { "BufReadPost", "BufNewFile" },
+		branch = 'main', -- rewrite for Neovim 0.13; master is legacy
+		lazy = false, -- main does not support lazy-loading
 		build = ':TSUpdate',
+		config = function()
+			require('nvim-treesitter').setup({})
+			require('config.treesitter')
+		end,
 	},
 
 	-- Telescope and Search
@@ -82,7 +101,7 @@ return {
 		cond = vim.fn.executable 'make' == 1,
 		event = "VeryLazy",
 	},
-	{	
+	{
 		'nvim-telescope/telescope-symbols.nvim',
 		event = "VeryLazy",
 	},
@@ -96,12 +115,88 @@ return {
 
 	-- Git
 	{
-		'tpope/vim-fugitive',
-		cmd = { "Git", "Gdiffsplit", "Gread", "Gwrite", "Ggrep", "GMove", "GDelete", "GBrowse" },
-	},
-	{
 		'lewis6991/gitsigns.nvim',
 		event = "VeryLazy",
+	},
+	{
+		"linrongbin16/gitlinker.nvim",
+		cmd = "GitLink",
+		keys = {
+			{ "<leader>gl", "<cmd>GitLink<cr>", mode = { "n", "v" }, desc = "Copy git permalink" },
+			{ "<leader>gL", "<cmd>GitLink!<cr>", mode = { "n", "v" }, desc = "Open git permalink" },
+		},
+		opts = {},
+	},
+	{
+		"esmuellert/codediff.nvim",
+		cmd = "CodeDiff",
+		keys = {
+			{ "<leader>dv", "<cmd>CodeDiff<cr>", desc = "Toggle CodeDiff" },
+			{ "<leader>dh", "<cmd>CodeDiff history %<cr>", desc = "File history (current file)" },
+			{ "<leader>dH", "<cmd>CodeDiff history<cr>", desc = "File history (repo)" },
+		},
+	},
+	{
+		-- craftzdog's fork: adds view.overlay_style = "hunk" (git diff-like overlay)
+		"craftzdog/mini.diff",
+		branch = "feat/grouping",
+		event = "VeryLazy",
+		-- mini.nvim also ships lua/mini/diff.lua; prepend the fork so require() finds it first.
+		init = function() vim.opt.rtp:prepend(vim.fn.stdpath("data") .. "/lazy/mini.diff") end,
+		config = function()
+			require("mini.diff").setup({
+				view = { overlay_style = "hunk" },
+				mappings = { goto_next = "]c", goto_prev = "[c" },
+				-- linematch (default 60) paired a removed line with the wrong added line; off gives git's hunk layout
+				options = { linematch = 0 },
+			})
+		end,
+	},
+
+    -- Jira
+    {
+      "letieu/jira.nvim",
+      opts = {
+        jira = {
+          -- base, email and token come from JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN in ~/.env (not in git)
+          type = "basic",                            -- Authentication type: "basic" (default) or "pat"
+          limit = 200,                                -- Global limit of tasks per view (default: 200)
+        },
+      },
+    },
+
+	-- Snacks: lazygit float and git_diff hunk picker
+	{
+		"folke/snacks.nvim",
+		priority = 1000,
+		lazy = false,
+		keys = {
+			{ "<leader>gg", function() require("config.lazygit").open() end, desc = "Lazygit" },
+		},
+		opts = {
+			lazygit = {
+				enabled = true,
+				configure = true,
+				config = {
+					os = {
+						edit = require("config.lazygit").edit_command(),
+						editAtLine = require("config.lazygit").edit_command({ at_line = true }),
+					},
+				},
+			},
+			picker = { enabled = true },
+		},
+	},
+
+	-- Database
+	{
+		"tpope/vim-dadbod",
+		cmd = { "DB" },
+	},
+	{
+		"kristijanhusak/vim-dadbod-ui",
+		dependencies = { "tpope/vim-dadbod" },
+		cmd = { "DBUI", "DBUIToggle", "DBUIAddConnection", "DBUIFindBuffer" },
 	},
 
 	-- Navigation and UI
@@ -130,12 +225,14 @@ return {
 			"TmuxNavigateRight",
 			"TmuxNavigatePrevious",
 		},
+		-- Turn off the plugin's own <C-h/j/k/l> mappings so the Rex-aware ones below win.
+		init = function() vim.g.tmux_navigator_no_mappings = 1 end,
 		keys = {
-			{ "<c-h>", "<cmd><C-U>TmuxNavigateLeft<cr>" },
-			{ "<c-j>", "<cmd><C-U>TmuxNavigateDown<cr>" },
-			{ "<c-k>", "<cmd><C-U>TmuxNavigateUp<cr>" },
-			{ "<c-l>", "<cmd><C-U>TmuxNavigateRight<cr>" },
-			{ "<c-\\>", "<cmd><C-U>TmuxNavigatePrevious<cr>" },
+			-- Rex-aware: moves between Neovim windows, then into Rex panes at the edge.
+			{ "<c-h>", function() require("config.rex_nav").go("h") end },
+			{ "<c-j>", function() require("config.rex_nav").go("j") end },
+			{ "<c-k>", function() require("config.rex_nav").go("k") end },
+			{ "<c-l>", function() require("config.rex_nav").go("l") end },
 		},
 	},
 
@@ -171,7 +268,19 @@ return {
 							},
 						},
 						opts = { skip = true },
-					}
+					},
+					{
+						-- ltex re-checks the document on every edit and reports progress each time
+						filter = {
+							event = 'lsp',
+							kind = 'progress',
+							cond = function(message)
+								local client = vim.tbl_get(message.opts, 'progress', 'client')
+								return client == 'ltex' or client == 'ltex_plus'
+							end,
+						},
+						opts = { skip = true },
+					},
 				},
 			})
 		end,
@@ -262,103 +371,6 @@ return {
 			require("xcodebuild").setup({})
 		end,
 	},
-    {
-      "yetone/avante.nvim",
-      event = "VeryLazy",
-      version = false, -- Never set this value to "*"! Never!
-      opts = {
-        sidebar = {
-          switch_windows = "<leader>ws",
-          reverse_switch_windows = "<S-Tab>",
-        },
-        file_selector = {
-            provider = "telescope"
-        },
-        provider = "claude",
-        auto_suggestions_provider = "copilot",
-
-        vendors = {
-            ---@type AvanteProvider
-            claude_son = {
-                endpoint = "https://api.anthropic.com",
-                model = "claude-3-5-sonnet-20241022",
-                temperature = 0,
-                max_tokens = 4096,
-            },
-
-            ---@type AvanteProvider
-            ollama = {
-              endpoint = '127.0.0.1:11434/v1',
-              model = 'llama3.2',
-              parse_response_data = function(data_stream, event_state, opts)
-                require('avante.providers').copilot.parse_response(data_stream, event_state, opts)
-              end,
-              parse_curl_args = function(opts, code_opts)
-                return {
-                  url = opts.endpoint .. '/chat/completions',
-                  headers = {
-                    ['Accept'] = 'application/json',
-                    ['Content-Type'] = 'application/json',
-                  },
-                  body = {
-                    model = opts.model,
-                    messages = require('avante.providers').copilot.parse_messages(code_opts), 
-                    max_tokens = 4096,
-                    stream = true,
-                  },
-                }
-              end,
-            },
-
-            qwen = {
-                __inherited_from = "openai",
-                api_key_name = "",
-                endpoint = "http://127.0.0.1:11434/v1",
-                model = "qwen2.5-coder",
-                max_tokens = 4096,
-            }        
-        },
-      },
-      -- if you want to build from source then do `make BUILD_FROM_SOURCE=true`
-      build = "make",
-      -- build = "powershell -ExecutionPolicy Bypass -File Build.ps1 -BuildFromSource false" -- for windows
-      dependencies = {
-        "nvim-treesitter/nvim-treesitter",
-        "stevearc/dressing.nvim",
-        "nvim-lua/plenary.nvim",
-        "MunifTanjim/nui.nvim",
-        --- The below dependencies are optional,
-        "nvim-telescope/telescope.nvim", -- for file_selector provider telescope
-        "ibhagwan/fzf-lua", -- for file_selector provider fzf
-        "echasnovski/mini.icons", 
-        "zbirenbaum/copilot.lua", -- for providers='copilot'
-        {
-          -- support for image pasting
-          "HakonHarnes/img-clip.nvim",
-          event = "VeryLazy",
-          opts = {
-            -- recommended settings
-            default = {
-              embed_image_as_base64 = false,
-              prompt_for_file_name = false,
-              drag_and_drop = {
-                insert_mode = true,
-              },
-              -- required for Windows users
-              use_absolute_path = true,
-            },
-          },
-        },
-        {
-          -- Make sure to set this up properly if you have lazy=true
-          'MeanderingProgrammer/render-markdown.nvim',
-          opts = {
-            file_types = { "markdown", "Avante" },
-          },
-          ft = { "markdown", "Avante" },
-        },
-      },
-    },
 	--[[
 	{
 		'xbase-lab/xbase',
@@ -399,8 +411,12 @@ return {
 			require('mini.indentscope').setup()
 			-- Trailspace
 			require('mini.trailspace').setup()
+			-- Align: `ga` (replaces Vim's built-in ga), e.g. vip then ga then = to align on "="
+			require('mini.align').setup()
 			-- Animate
-			require('mini.animate').setup()
+			require('mini.animate').setup({
+				cursor = { enable = false },
+			})
 		end
 	},
 
@@ -421,11 +437,45 @@ return {
 	},
 
 	{
-		"echasnovski/mini.files",
+		"folke/which-key.nvim",
 		event = "VeryLazy",
 		config = function()
-			require('mini.files').setup()
+			require('which-key').setup()
 		end
+	},
+
+	{
+		"immanuwell/droast.nvim",
+		event = "VeryLazy",
+		config = function()
+			require('droast').setup()
+		end
+	},
+
+	{
+		"stevearc/oil.nvim",
+		cmd = "Oil",
+		keys = {
+			{ "sf", function() require("oil").open_float(nil, { preview = {} }) end, desc = "Toggle file explorer" },
+			{ "<leader>-", function() require("oil").open_float(vim.fn.expand("%:p:h")) end, desc = "Explorer at current file directory" },
+			{ "<leader>fe", function() require("oil").open_float(vim.fn.getcwd()) end, desc = "Explorer at root directory" },
+		},
+		opts = {
+			columns = {
+				"icon",
+				{ "permissions", highlight = "Type" },
+				{ "size", highlight = "String" },
+				{ "mtime", highlight = "Keyword" },
+			},
+			keymaps = {
+				["h"] = { "actions.parent", mode = "n" },
+				["q"] = { "actions.close", mode = "n" },
+			},
+			view_options = { show_hidden = true },
+			float = { border = "rounded", max_width = 200, win_options = { winblend = 0 } },
+			preview_win = { update_on_cursor_moved = true },
+			lsp_file_methods = { enabled = true, timeout_ms = 1000, autosave_changes = true },
+		},
 	},
 
 	{

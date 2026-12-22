@@ -22,3 +22,10 @@ vim.o.termguicolors = true
 
 vim.o.mouse = 'a'
 
+
+-- files like settings.json.bak or config.json.example are JSON too
+vim.filetype.add({
+  pattern = {
+    [".*%.json%..*"] = "json",
+  },
+})

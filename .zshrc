@@ -60,7 +60,8 @@ alias v=nvim
 acfg() {
   case "$1" in
     clean|staash) print -u2 "acfg: '$1' is blocked: the work tree is \$HOME"; return 1 ;;
-    stash) if (( ${@[(I)-a]} || ${@[(I)--all]} )); then print -u2 "acfg: 'stash --all' is blocked"; return 1; fi ;;
+    # -a alone or in a bundle (-ua), and --all or its git prefixes (--a, --al); -mall is a false positive
+    stash) if (( ${@[(I)-a*]} || ${@[(I)-[^-]*a*]} || ${@[(I)--a(|l|ll)]} )); then print -u2 "acfg: 'stash --all' is blocked"; return 1; fi ;;
   esac
   git --git-dir="$HOME/.agent-config.git" --work-tree="$HOME" "$@"
 }

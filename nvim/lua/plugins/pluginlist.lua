@@ -158,7 +158,7 @@ return {
       "letieu/jira.nvim",
       opts = {
         jira = {
-          -- base, email and token come from JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN in ~/.env (not in git)
+          -- Required: ~/.env (not in git) with JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN; jira.nvim reads them for base, email, token
           type = "basic",                            -- Authentication type: "basic" (default) or "pat"
           limit = 200,                                -- Global limit of tasks per view (default: 200)
         },

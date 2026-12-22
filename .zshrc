@@ -48,6 +48,7 @@ export FZF_DEFAULT_OPTS="
 "
 
 #======.env=========
+# Required: ~/.env (not in git), KEY=VALUE lines: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN (for jira.nvim)
 setopt allexport ; . ~/.env ; unsetopt allexport
 
 #======Aliases======
@@ -141,6 +142,6 @@ fzg() {
 
 
 # Added by Antigravity CLI installer
-export PATH="/Users/simeon.tsatskin/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi

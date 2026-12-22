@@ -24,6 +24,7 @@ $env.PATH = ($env.PATH
 
 # .env: the zshrc runs `setopt allexport; . ~/.env` — load KEY=VALUE pairs from ~/.env if present.
 # Values are read at runtime and never written into this file.
+# Required: ~/.env (not in git), KEY=VALUE lines: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN (for jira.nvim)
 if ("~/.env" | path expand | path exists) {
     let pairs = (open --raw ("~/.env" | path expand)
         | lines

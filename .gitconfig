@@ -3,9 +3,12 @@
 	rebase-master = "!f() { current=$(git rev-parse --abbrev-ref HEAD);\n   git checkout master && git pull && git checkout \"$current\" && git rebase master; }; f"
 	staash = stash --all
 	pfwl = push --force-with-lease
-[user]
-	email = simeon.tsatskin@cybereason.com
-	name = Simeon
+# Required: ~/.gitconfig.local (not in git) with your identity:
+#   [user]
+#       name = <your name>
+#       email = <your email>
+[include]
+	path = ~/.gitconfig.local
 [filter "lfs"]
 	process = git-lfs filter-process
 	required = true
@@ -24,4 +27,4 @@
 [include]
 	path = ~/.config/git/delta.gitconfig
 [init]
-	templateDir = /Users/simeon.tsatskin/.git-templates
+	templateDir = ~/.git-templates

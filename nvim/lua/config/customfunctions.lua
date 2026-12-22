@@ -30,6 +30,8 @@ end
 
 -- Inkdrop cannot open source files, so this mirrors the buffer into a note (one per file path) and opens it.
 -- The file path -> note id map lives in stdpath('state'); a deleted note gets recreated.
+-- Required: ~/.claude.json (not in git) with mcpServers.inkdrop.env.INKDROP_LOCAL_USERNAME and
+-- INKDROP_LOCAL_PASSWORD; INKDROP_LOCAL_SERVER_URL is optional (default http://localhost:19840).
 function M.open_in_inkdrop()
     local file = vim.fn.expand('%:p')
     if file == '' then

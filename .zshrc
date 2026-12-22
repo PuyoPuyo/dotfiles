@@ -53,6 +53,8 @@ setopt allexport ; . ~/.env ; unsetopt allexport
 #======Aliases======
 alias startmtn="shortcuts run 'Start My Next Meeting'"
 alias v=nvim
+# Private repo for ~/.claude and ~/.agents config; the allow-list is in ~/.agent-config.git/info/exclude
+alias acfg='git --git-dir=$HOME/.agent-config.git --work-tree=$HOME'
 alias ll="ls -la"
 alias lm="ls -lma"
 alias cls="clear"

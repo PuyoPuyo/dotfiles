@@ -1,0 +1,36 @@
+[delta]
+    line-numbers = true
+    side-by-side = false
+    features = decorations catppuccin-mocha
+[delta "interactive"]
+    keep-plus-minus-markers = true
+[delta "decorations"]
+    commit-decoration-style = blue ol
+    commit-style = raw
+    file-style = omit
+    hunk-header-decoration-style = blue box
+    hunk-header-file-style = red
+    hunk-header-line-number-style = "#067a00"
+    hunk-header-style = file line-number syntax
+
+# Catppuccin Mocha, from https://github.com/catppuccin/delta
+[delta "catppuccin-mocha"]
+    dark = true
+    syntax-theme = Catppuccin Mocha
+    commit-decoration-style = "#6c7086" bold box ul
+    file-decoration-style = "#6c7086"
+    file-style = "#cdd6f4"
+    hunk-header-decoration-style = "#6c7086" box ul
+    hunk-header-file-style = bold
+    hunk-header-line-number-style = bold "#a6adc8"
+    hunk-header-style = file line-number syntax
+    line-numbers-left-style = "#6c7086"
+    line-numbers-minus-style = bold "#f38ba8"
+    line-numbers-plus-style = bold "#a6e3a1"
+    line-numbers-right-style = "#6c7086"
+    line-numbers-zero-style = "#6c7086"
+    minus-emph-style = bold syntax "#694559"
+    minus-style = syntax "#493447"
+    plus-emph-style = bold syntax "#4e6356"
+    plus-style = syntax "#394545"
+    map-styles = bold purple => syntax "#5b4e74", bold blue => syntax "#445375", bold cyan => syntax "#446170", bold yellow => syntax "#6b635b"

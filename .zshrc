@@ -1,4 +1,7 @@
 #=====Inits======
+# Git/less pager: F quits when output fits one screen, X keeps output on exit
+export LESS=-RFX
+
 # Init fzf
 source <(fzf --zsh)
 
@@ -26,7 +29,7 @@ export STARSHIP_CONFIG=~/.config/starship/starship.toml
 #======Exports======
 # Default editor nvim
 export EDITOR=/opt/homebrew/bin/nvim
-export XDG_CONFIG_HOME=$HOME
+export XDG_CONFIG_HOME=$HOME/.config
 
 path+=('/Applications/Xcode.app/Contents/Developer/Toolchains/xcodeDefault.xctoolchain/usr/bin/sourcekit-lsp')
 export PATH
@@ -45,7 +48,7 @@ export FZF_DEFAULT_OPTS="
 "
 
 #======.env=========
-setopt allexport ; . ./.env ; unsetopt allexport
+setopt allexport ; . ~/.env ; unsetopt allexport
 
 #======Aliases======
 alias startmtn="shortcuts run 'Start My Next Meeting'"
@@ -58,9 +61,45 @@ alias fzfp="fzf --preview 'bat --color=always {}'"
 alias f='cd $(fd --type directory | fzf --preview "tree -C {}")'
 alias mds_off="sudo mdutil -a -i off"
 alias mds_on="sudo mdutil -a -i on"
+alias cpwd="pwd | pbcopy"
+
+alias tf="terraform"
+
+alias ..="cd .."
+alias ....="cd ../.."
+alias ......="cd ../../.."
+alias ........="cd ../../../.."
+
+# Git
+alias gc="git commit -m"
+alias gca="git commit -a -m"
+alias gp="git push origin HEAD"
+alias gpu="git pull origin"
+alias gst="git status"
+alias glog="git log --graph --topo-order --pretty='%w(100,0,6)%C(yellow)%h%C(bold)%C(black)%d %C(cyan)%ar %C(green)%an%n%C(bold)%C(white)%s %N' --abbrev-commit"
+alias gdiff="git diff"
+alias gwdiff="git diff --word-diff"
+alias gsta="git stash push --patch --no-keep-index"
+alias gstash_patch="git stash push --patch --no-keep-index"
+alias gco="git checkout"
+alias gb='git branch'
+alias gba='git branch -a'
+alias gadd='git add'
+alias ga='git add -p'
+alias gcoall='git checkout -- .'
+alias gr='git remote'
+alias gre='git reset'
+alias gconf='git config --list --show-origin --show-scope'
+alias gwi= 'git init --bare .git'
+alias gwcr= 'git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"'
+alias wtsc= "wt switch -c"
+
+# Claude
+alias cc="claude --continue"
+alias cr="claude --resume"
 
 # Add ssh keys to keychain
-eval "$(ssh-add --apple-use-keychain ~/.ssh/id_ed25519)"
+eval "$(ssh-add --apple-use-keychain ~/.ssh/id_puyo)"
 
 #======Functions======
 # https://github.com/Homebrew/brew/issues/3933#issuecomment-373771217
@@ -97,3 +136,9 @@ fzg() {
 }
 
 . "$HOME/.local/bin/env"
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/simeon.tsatskin/.local/bin:$PATH"
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi

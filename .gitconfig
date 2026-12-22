@@ -1,5 +1,8 @@
 [alias]
 	p = push
+	rebase-master = "!f() { current=$(git rev-parse --abbrev-ref HEAD);\n   git checkout master && git pull && git checkout \"$current\" && git rebase master; }; f"
+	staash = stash --all
+	pfwl = push --force-with-lease
 [user]
 	email = simeon.tsatskin@cybereason.com
 	name = Simeon
@@ -10,3 +13,15 @@
 	smudge = git-lfs smudge -- %f
 [url "git@github.com:"]
 	insteadOf = https://github.com/
+[rerere]
+	enabled = true
+[column]
+	ui = auto
+[branch]
+	sort = -committerdate
+[core]
+	pager = delta
+[include]
+	path = ~/.config/git/delta.gitconfig
+[init]
+	templateDir = /Users/simeon.tsatskin/.git-templates

@@ -2,7 +2,7 @@
 .env
 tmux/plugins/*
 term2
-karabiner
+karabiner/automatic_backups/
 raycast
 opswat
 mise

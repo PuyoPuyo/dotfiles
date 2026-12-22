@@ -54,8 +54,16 @@ setopt allexport ; . ~/.env ; unsetopt allexport
 #======Aliases======
 alias startmtn="shortcuts run 'Start My Next Meeting'"
 alias v=nvim
-# Private repo for ~/.claude and ~/.agents config; the allow-list is in ~/.agent-config.git/info/exclude
-alias acfg='git --git-dir=$HOME/.agent-config.git --work-tree=$HOME'
+# Private repo for ~/.claude and ~/.agents; its work tree is $HOME and every other file there is "ignored",
+# so refuse the commands that delete or stash ignored files. The allow-list is ~/.agent-config.gitignore.
+# shortcut: checks only the first argument (`acfg -c x=y clean` gets past it); parse options if that ever matters.
+acfg() {
+  case "$1" in
+    clean|staash) print -u2 "acfg: '$1' is blocked: the work tree is \$HOME"; return 1 ;;
+    stash) if (( ${@[(I)-a]} || ${@[(I)--all]} )); then print -u2 "acfg: 'stash --all' is blocked"; return 1; fi ;;
+  esac
+  git --git-dir="$HOME/.agent-config.git" --work-tree="$HOME" "$@"
+}
 alias ll="ls -la"
 alias lm="ls -lma"
 alias cls="clear"

@@ -78,9 +78,10 @@ alias cpwd="pwd | pbcopy"
 alias tf="terraform"
 
 alias ..="cd .."
-alias ....="cd ../.."
-alias ......="cd ../../.."
-alias ........="cd ../../../.."
+alias ...="cd ../.."
+alias ....="cd ../../.."
+alias .....="cd ../../../.."
+alias ......="cd ../../../../.."
 
 # Git
 alias gc="git commit -m"
@@ -148,6 +149,17 @@ fzg() {
 }
 
 . "$HOME/.local/bin/env"
+export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"
+
+# bun completions
+[ -s "/Users/sammy/.bun/_bun" ] && source "/Users/sammy/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# opencode
+export PATH=/Users/sammy/.opencode/bin:$PATH
 
 
 # Added by Antigravity CLI installer

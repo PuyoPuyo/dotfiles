@@ -14,6 +14,7 @@ end
 -- Panes: splits (tmux % and ").
 rex.bind(leader .. ">shift+5", "pane.split", { direction = "right" })
 rex.bind(leader .. ">shift+'", "pane.split", { direction = "down" })
+rex.bind(leader .. ">-", "pane.split", { direction = "down" })
 rex.bind(leader .. ">x", "pane.close")
 rex.bind(leader .. ">z", "pane.zoom")
 

@@ -61,7 +61,7 @@ rex.action{
   end,
 }
 
-return function(leader)
+return function(leader, confirm_close)
   rex.bind(leader .. ">shift+x", "close_pane_keys")
 
   rex.bind(leader .. ">shift+r", function(ctx)
@@ -70,6 +70,7 @@ return function(leader)
   end)
 
   rex.bind("x", function(ctx, ev)
+    if confirm_close(ctx, ev) then return true end
     if not ctx.block_id or not timer.active(ctx) then return false end
     timer.start(ctx, timer.swap_keys)
     -- A held x must not close pane after pane.

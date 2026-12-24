@@ -11,11 +11,8 @@ for index = 1, 9 do
   rex.bind(leader .. ">" .. index, "client.tab.goto", { index = index })
 end
 
--- Panes: splits (tmux % and ").
-rex.bind(leader .. ">shift+5", "pane.split", { direction = "right" })
-rex.bind(leader .. ">shift+'", "pane.split", { direction = "down" })
+-- Panes: splits (tmux % and "). % and " are bound in custom_functions/modes/pane_split.lua.
 rex.bind(leader .. ">-", "pane.split", { direction = "down" })
-rex.bind(leader .. ">x", "client.close")
 rex.bind(leader .. ">z", "pane.zoom")
 
 -- Pane focus (tmux vim-tmux-navigator; no seamless nvim handoff in Rex).
@@ -87,9 +84,13 @@ rex.bind("repeat/escape", "client.mode.exit")
 
 -- Swap panes (prefix + H/J/K/L) and close panes (prefix + X, then x). For a
 -- short time after these, h/j/k/l and 1-9 move between panes and tabs.
+-- Split panes (prefix + % and "). For a short time after one, % and " split again.
 require("custom_functions.modes.pane_swap")(leader)
-require("custom_functions.modes.pane_kill")(leader)
+-- Prefix + x closes a pane; Return, x or X then confirm Rex's close card.
+local confirm_close = require("custom_functions.close_confirm")(leader)
+require("custom_functions.modes.pane_kill")(leader, confirm_close)
 require("custom_functions.modes.pane_nav")
+require("custom_functions.modes.pane_split")(leader)
 
 -- Copy mode and paste (tmux `v` and `P`).
 rex.bind(leader .. ">v", "pane.copy_mode.enter")
@@ -102,7 +103,7 @@ rex.bind(leader .. ">s", "session.switch")
 rex.bind(leader .. ">shift+c", "client.config.reload")
 
 -- Hint picker for paths, URLs and hashes (tmux-thumbs). Installed by
--- rex/install-plugins.sh into rex/plugins/rex-fingers.
+-- rex/scripts/install-plugins.sh into rex/plugins/rex-fingers.
 local fingers_dir = os.getenv("HOME") .. "/.config/rex/plugins/rex-fingers"
 local fingers = dofile(fingers_dir .. "/lua/rex-fingers/init.lua")
 -- rex-fingers binds its hint keys as Lua functions. Capture them while its

@@ -4,7 +4,7 @@
 #   rex-appearance.sh import [file]   # file -> this Mac (quit Rex first)
 set -euo pipefail
 DOMAIN=com.superlogical.rex
-FILE=${2:-"$(cd "$(dirname "$0")" && pwd)/appearance.plist"}
+FILE=${2:-"$(cd "$(dirname "$0")/.." && pwd)/appearance.plist"}
 
 # Merge through `defaults` so cfprefsd sees the change; copying the .plist directly gets overwritten.
 case ${1:-} in

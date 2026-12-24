@@ -6,7 +6,7 @@ set -eu
 REX_FINGERS_VERSION=v0.7.1
 REX_OPEN_URL_COMMIT=db17618109181328a2f8fd252ffc808a72b6e5e4
 
-here=$(cd "$(dirname "$0")" && pwd)
+here=$(cd "$(dirname "$0")/.." && pwd)
 plugins=$here/plugins
 mkdir -p "$plugins"
 

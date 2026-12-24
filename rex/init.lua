@@ -5,7 +5,7 @@ local leader = "ctrl+a"
 -- Tabs (tmux windows). tmux base-index 1 -> tabs 1..9.
 rex.bind(leader .. ">c", "client.tab.new")
 rex.bind(leader .. ">r", "client.tab.rename")
-rex.bind(leader .. ">shift+h", "client.tab.previous")
+rex.bind(leader .. ">p", "client.tab.previous")
 rex.bind(leader .. ">ctrl+a", "client.tab.next")
 for index = 1, 9 do
   rex.bind(leader .. ">" .. index, "client.tab.goto", { index = index })
@@ -15,7 +15,7 @@ end
 rex.bind(leader .. ">shift+5", "pane.split", { direction = "right" })
 rex.bind(leader .. ">shift+'", "pane.split", { direction = "down" })
 rex.bind(leader .. ">-", "pane.split", { direction = "down" })
-rex.bind(leader .. ">x", "pane.close")
+rex.bind(leader .. ">x", "client.close")
 rex.bind(leader .. ">z", "pane.zoom")
 
 -- Pane focus (tmux vim-tmux-navigator; no seamless nvim handoff in Rex).
@@ -85,12 +85,93 @@ end
 rex.bind("repeat/enter", "client.mode.exit")
 rex.bind("repeat/escape", "client.mode.exit")
 
+-- Swap the pane with its neighbour (tmux prefix + H/J/K/L). For swap_timeout
+-- seconds after a swap, bare H/J/K/L swap again; Escape or q ends that sooner.
+-- A Rex mode has no timeout, and Rex skips a "pane.move" that an action
+-- queues, so these are key functions that call the server API.
+local swap_timeout = 0.7
+local swap_block, swap_until = nil, 0
+
+local function add_panes(node, panes)
+  if node.split then
+    add_panes(node.split.before, panes)
+    add_panes(node.split.after, panes)
+  elseif node.block_id then
+    panes[#panes + 1] = { id = node.block_id, x = node.rect[1], y = node.rect[2], w = node.rect[3], h = node.rect[4] }
+  end
+  return panes
+end
+
+-- The pane that touches `from` on that side and shares the longest border.
+local function neighbour(panes, from, direction)
+  local best, best_overlap = nil, 0.001
+  for _, pane in ipairs(panes) do
+    local gap, overlap
+    if direction == "left" or direction == "right" then
+      gap = direction == "left" and pane.x + pane.w - from.x or from.x + from.w - pane.x
+      overlap = math.min(pane.y + pane.h, from.y + from.h) - math.max(pane.y, from.y)
+    else
+      gap = direction == "up" and pane.y + pane.h - from.y or from.y + from.h - pane.y
+      overlap = math.min(pane.x + pane.w, from.x + from.w) - math.max(pane.x, from.x)
+    end
+    if math.abs(gap) < 0.001 and overlap > best_overlap then
+      best, best_overlap = pane, overlap
+    end
+  end
+  return best
+end
+
+local function swap_pane(ctx, direction)
+  -- os.clock is wall time in Rex, not CPU time.
+  swap_block, swap_until = ctx.block_id, os.clock() + swap_timeout
+  local view = assert(rex.call("session.view", { session_id = ctx.session_id }))
+  for _, window in ipairs(view.windows or {}) do
+    for _, layer in ipairs(window.layers or {}) do
+      local panes = add_panes(layer.layout or {}, {})
+      for _, pane in ipairs(panes) do
+        if pane.id == ctx.block_id then
+          local other = neighbour(panes, pane, direction)
+          if other then
+            assert(rex.call("session.swap_blocks", {
+              session_id = ctx.session_id, block_id = pane.id, other_block_id = other.id,
+            }))
+          end
+          return
+        end
+      end
+    end
+  end
+end
+
+local function swap_active(ctx)
+  return ctx.block_id == swap_block and os.clock() < swap_until
+end
+
+for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+  rex.bind(leader .. ">shift+" .. key, function(ctx)
+    swap_pane(ctx, direction)
+    return true
+  end)
+  rex.bind("shift+" .. key, function(ctx)
+    if not swap_active(ctx) then return false end
+    swap_pane(ctx, direction)
+    return true
+  end)
+end
+for _, key in ipairs({ "escape", "q" }) do
+  rex.bind(key, function(ctx)
+    if not swap_active(ctx) then return false end
+    swap_until = 0
+    return true
+  end)
+end
+
 -- Copy mode and paste (tmux `v` and `P`).
 rex.bind(leader .. ">v", "pane.copy_mode.enter")
 rex.bind(leader .. ">shift+p", "pane.paste")
 
--- Session switcher (tmux K). Built-in picker; no plugin.
-rex.bind(leader .. ">shift+k", "session.switch")
+-- Session switcher (tmux default key: s). Built-in picker; no plugin.
+rex.bind(leader .. ">s", "session.switch")
 
 -- Reload this file (tmux prefix r equivalent).
 rex.bind(leader .. ">shift+r", "client.config.reload")

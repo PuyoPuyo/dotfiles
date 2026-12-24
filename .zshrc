@@ -108,6 +108,7 @@ alias gwcr='git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
 alias wtsc="wt switch -c"
 
 # Claude
+alias cl="claude"
 alias cc="claude --continue"
 alias cr="claude --resume"
 
